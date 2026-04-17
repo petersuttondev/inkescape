@@ -1,6 +1,27 @@
 import os
 from pathlib import Path
-from typing import Self, final, override
+from typing import Literal, Self, final, override
+
+type Target = Literal[
+    'left',
+    'hcenter',
+    'right',
+    'top',
+    'vcenter',
+    'bottom',
+]
+
+type Position = Literal[
+    'last',
+    'first',
+    'biggest',
+    'smallest',
+    'page',
+    'drawing',
+    'selection',
+    'pref',
+]
+
 
 @final
 class Action:
@@ -323,9 +344,24 @@ class Action:
         return cls('object-add-corners-lpe')
 
     @classmethod
-    def object_align(cls):
-        """Align selected objects; usage: [[left|hcenter|right] || [top|vcenter|bottom]] [last|first|biggest|smallest|page|drawing|selection|pref]? group? anchor?"""
-        return cls('object-align')
+    def object_align(
+        cls,
+        target: Target | None = None,
+        position: Position | None = None,
+        group: bool | None = None,
+        anchor: bool | None = None,
+    ):
+        """Align selected objects"""
+        tokens: list[str] = []
+        if target is not None:
+            tokens.append(target)
+        if position is not None:
+            tokens.append(position)
+        if group:
+            tokens.append('group')
+        if anchor:
+            tokens.append('anchor')
+        return cls('object-align', arg=' '.join(tokens))
 
     @classmethod
     def object_align_on_canvas(cls):
@@ -1269,9 +1305,22 @@ class Actions:
         self.append(Action.object_add_corners_lpe())
         return self
 
-    def object_align(self) -> Self:
-        """Align selected objects; usage: [[left|hcenter|right] || [top|vcenter|bottom]] [last|first|biggest|smallest|page|drawing|selection|pref]? group? anchor?"""
-        self.append(Action.object_align())
+    def object_align(
+        self,
+        target: Target | None = None,
+        position: Position | None = None,
+        group: bool | None = None,
+        anchor: bool | None = None,
+    ) -> Self:
+        """Align selected objects"""
+        self.append(
+            Action.object_align(
+                target=target,
+                position=position,
+                group=group,
+                anchor=anchor,
+            )
+        )
         return self
 
     def object_align_on_canvas(self) -> Self:
