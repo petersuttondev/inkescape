@@ -1,6 +1,17 @@
+from collections.abc import Iterable
 import os
 from pathlib import Path
 from typing import Literal, Self, final, override
+
+type ExportType = Literal[
+    'emfeps',
+    'pdf',
+    'png',
+    'ps',
+    'svg',
+    'wmf',
+    'xaml',
+]
 
 type Target = Literal[
     'left',
@@ -10,6 +21,10 @@ type Target = Literal[
     'vcenter',
     'bottom',
 ]
+
+type PNGAntialiasLevel = Literal[0, 1, 2, 3]
+
+type PNGCompressionLevel = Literal[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 type Position = Literal[
     'last',
@@ -189,14 +204,20 @@ class Action:
         return cls('export-filename', arg=str(Path(path)))
 
     @classmethod
-    def export_height(cls):
+    def export_height(cls, height: float):
         """Set export height"""
-        return cls('export-height')
+        return cls('export-height', arg=str(height))
 
     @classmethod
-    def export_id(cls):
+    def export_id(cls, id: Iterable[str] | str, *ids: Iterable[str] | str):
         """Export selected ID(s)"""
-        return cls('export-id')
+        tokens: list[str] = []
+        for item in (id, *ids):
+            if isinstance(item, str):
+                tokens.append(item)
+            else:
+                tokens.extend(item)
+        return cls('export-id', arg=';'.join(tokens))
 
     @classmethod
     def export_id_only(cls):
@@ -234,9 +255,9 @@ class Action:
         return cls('export-plain-svg')
 
     @classmethod
-    def export_png_antialias(cls):
+    def export_png_antialias(cls, level: PNGAntialiasLevel):
         """Set antialiasing level for PNG export"""
-        return cls('export-png-antialias')
+        return cls('export-png-antialias', arg=str(level))
 
     @classmethod
     def export_png_color_mode(cls):
@@ -244,9 +265,9 @@ class Action:
         return cls('export-png-color-mode')
 
     @classmethod
-    def export_png_compression(cls):
+    def export_png_compression(cls, level: PNGCompressionLevel):
         """Set compression level for PNG export"""
-        return cls('export-png-compression')
+        return cls('export-png-compression', arg=str(level))
 
     @classmethod
     def export_png_use_dithering(cls):
@@ -264,9 +285,9 @@ class Action:
         return cls('export-text-to-path')
 
     @classmethod
-    def export_type(cls):
+    def export_type(cls, type: ExportType):
         """Set export file type"""
-        return cls('export-type')
+        return cls('export-type', arg=type)
 
     @classmethod
     def export_use_hints(cls):
@@ -274,9 +295,9 @@ class Action:
         return cls('export-use-hints')
 
     @classmethod
-    def export_width(cls):
+    def export_width(cls, width: float):
         """Set export width"""
-        return cls('export-width')
+        return cls('export-width', arg=str(width))
 
     @classmethod
     def file_close(cls):
@@ -1150,14 +1171,18 @@ class Actions:
         self.append(Action.export_filename(path))
         return self
 
-    def export_height(self) -> Self:
+    def export_height(self, height: float) -> Self:
         """Set export height"""
-        self.append(Action.export_height())
+        self.append(Action.export_height(height))
         return self
 
-    def export_id(self) -> Self:
+    def export_id(
+        self,
+        id: Iterable[str] | str,
+        *ids: Iterable[str] | str,
+    ) -> Self:
         """Export selected ID(s)"""
-        self.append(Action.export_id())
+        self.append(Action.export_id(id, *ids))
         return self
 
     def export_id_only(self) -> Self:
@@ -1195,9 +1220,9 @@ class Actions:
         self.append(Action.export_plain_svg())
         return self
 
-    def export_png_antialias(self) -> Self:
+    def export_png_antialias(self, level: PNGAntialiasLevel) -> Self:
         """Set antialiasing level for PNG export"""
-        self.append(Action.export_png_antialias())
+        self.append(Action.export_png_antialias(level))
         return self
 
     def export_png_color_mode(self) -> Self:
@@ -1205,9 +1230,9 @@ class Actions:
         self.append(Action.export_png_color_mode())
         return self
 
-    def export_png_compression(self) -> Self:
+    def export_png_compression(self, level: PNGCompressionLevel) -> Self:
         """Set compression level for PNG export"""
-        self.append(Action.export_png_compression())
+        self.append(Action.export_png_compression(level))
         return self
 
     def export_png_use_dithering(self) -> Self:
@@ -1225,9 +1250,9 @@ class Actions:
         self.append(Action.export_text_to_path())
         return self
 
-    def export_type(self) -> Self:
+    def export_type(self, type: ExportType) -> Self:
         """Set export file type"""
-        self.append(Action.export_type())
+        self.append(Action.export_type(type))
         return self
 
     def export_use_hints(self) -> Self:
@@ -1235,9 +1260,9 @@ class Actions:
         self.append(Action.export_use_hints())
         return self
 
-    def export_width(self) -> Self:
+    def export_width(self, width: float) -> Self:
         """Set export width"""
-        self.append(Action.export_width())
+        self.append(Action.export_width(width))
         return self
 
     def file_close(self) -> Self:
