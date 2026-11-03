@@ -1,5 +1,5 @@
-from collections.abc import Iterable
 import os
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Literal, Self, final, override
 
@@ -684,9 +684,9 @@ class Action:
         return cls('select-all')
 
     @classmethod
-    def select_by_class(cls):
+    def select_by_class(cls, class_: str) -> Self:
         """Select by class"""
-        return cls('select-by-class')
+        return cls('select-by-class', arg=class_)
 
     @classmethod
     def select_by_element(cls):
@@ -1647,9 +1647,9 @@ class Actions:
         self.append(Action.select_all())
         return self
 
-    def select_by_class(self) -> Self:
+    def select_by_class(self, class_: str) -> Self:
         """Select by class"""
-        self.append(Action.select_by_class())
+        self.append(Action.select_by_class(class_))
         return self
 
     def select_by_element(self) -> Self:

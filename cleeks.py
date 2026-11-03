@@ -1,5 +1,5 @@
-from collections.abc import Mapping
 import subprocess
+from collections.abc import Mapping
 from typing import Final, NamedTuple, final
 
 from cleek import task

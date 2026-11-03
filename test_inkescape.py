@@ -1,22 +1,6 @@
-import subprocess
-from inkescape import Actions
+from inkescape import Action, Actions
 
-actions = (
-    Actions()
-    .file_open('assets/logo.svg')
-    .select_by_id('favicon-background')
-    .select_by_id('window')
-    .selection_hide()
-    .select_clear()
-    .export_filename('-')
-    .export_plain_svg()
-    .export_text_to_path()
-    .export_do()
-)
 
-print(actions)
-
-subprocess.run(
-    ('inkscape', '--batch-process', f'--actions={actions}'),
-    check=True,
-)
+def test_select_by_class() -> None:
+    assert str(Action.select_by_class('foo')) == 'select-by-class:foo'
+    assert str(Actions().select_by_class('foo')) == 'select-by-class:foo'
